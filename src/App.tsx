@@ -11,17 +11,29 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Index from "./pages/Index";
+import Recipes from "./pages/Recipes";
+import RecipeDetail from "./pages/RecipeDetail";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 
 const queryClient = new QueryClient();
 
-// Create root route
+// Create root route with layout
 const rootRoute = createRootRoute({
   component: () => (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <div className="min-h-screen flex flex-col">
+          <Header />
+          <main className="flex-1">
+            <Outlet />
+          </main>
+          <Footer />
+        </div>
         <Toaster />
         <Sonner />
-        <Outlet />
       </TooltipProvider>
     </QueryClientProvider>
   ),
@@ -34,8 +46,42 @@ const indexRoute = createTanStackRoute({
   component: Index,
 })
 
+// Create recipes route
+const recipesRoute = createTanStackRoute({
+  getParentRoute: () => rootRoute,
+  path: '/recipes',
+  component: Recipes,
+})
+
+// Create recipe detail route
+const recipeDetailRoute = createTanStackRoute({
+  getParentRoute: () => rootRoute,
+  path: '/recipes/$slug',
+  component: RecipeDetail,
+})
+
+// Create about route
+const aboutRoute = createTanStackRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about',
+  component: About,
+})
+
+// Create contact route
+const contactRoute = createTanStackRoute({
+  getParentRoute: () => rootRoute,
+  path: '/contact',
+  component: Contact,
+})
+
 // Create route tree
-const routeTree = rootRoute.addChildren([indexRoute])
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  recipesRoute,
+  recipeDetailRoute,
+  aboutRoute,
+  contactRoute,
+])
 
 // Create router with proper TypeScript configuration
 const router = createRouter({ 
@@ -54,4 +100,3 @@ declare module '@tanstack/react-router' {
 const App = () => <RouterProvider router={router} />
 
 export default App;
-
